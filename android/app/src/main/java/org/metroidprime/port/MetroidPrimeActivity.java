@@ -409,6 +409,9 @@ public final class MetroidPrimeActivity extends SDLActivity {
         } catch (IOException e) {
             Log.w(TAG, "Could not read " + marker, e);
         }
+        if (folder.contains("/Android/data/")) {
+            return;  // the app's own folder on a volume: no permission needed
+        }
         new AlertDialog.Builder(this)
             .setTitle("Data folder not reachable")
             .setMessage("Your saves and settings are in " + folder + ", which the game may not open "
@@ -417,6 +420,22 @@ public final class MetroidPrimeActivity extends SDLActivity {
             .setPositiveButton("Allow access", (dialog, which) -> requestStorageAccess())
             .setNegativeButton("Not now", null)
             .show();
+    }
+
+    // The app's own folder (Android/data/<package>/files) on every mounted volume: the internal storage first,
+    // then each SD card or USB drive. Needs no storage permission, and is listed beside the shared
+    // folders of storageRoots() (platform/port_data_folder.cpp).
+    public String[] appFolders() {
+        java.util.ArrayList<String> folders = new java.util.ArrayList<>();
+        File[] dirs = getExternalFilesDirs(null);
+        if (dirs != null) {
+            for (File dir : dirs) {
+                if (dir != null && Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(dir))) {
+                    folders.add(dir.getAbsolutePath());
+                }
+            }
+        }
+        return folders.toArray(new String[0]);
     }
 
     // The roots of the storage volumes the data can be moved to: the shared
