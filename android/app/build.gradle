@@ -17,8 +17,12 @@ def cmakeArguments = [
     "-DMP_ANDROID_NOD_STUB=${useNodStub}",
     "-DAURORA_SDL3_PROVIDER=vendor",
     "-DAURORA_SDL3_LINKAGE=static",
-    "-DAURORA_DAWN_PROVIDER=auto",
+    "-DAURORA_DAWN_PROVIDER=vendor",
     "-DAURORA_DAWN_LINKAGE=static",
+    // Dawn adds a C++20 module target when the compiler supports modules; the SDK's Ninja cannot scan
+    // them and nothing here imports it.
+    "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF",
+    "-DDAWN_SUPPORTS_CXX_MODULES=OFF",
     "-DAURORA_NOD_PROVIDER=vendor",
     "-DAURORA_NOD_LINKAGE=static",
 ]
